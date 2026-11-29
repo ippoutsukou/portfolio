@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>AI活用の資料</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+
+      :root {
+        --bg: #edf0ee;
+        --bg-soft: #e3e8e4;
+        --surface: #ffffff;
+        --surface-2: #f4f6f4;
+        --ink: #17251f;
+        --ink-2: #3c4f46;
+        --muted: #68786f;
+        --line: #cfd8d1;
+        --line-strong: #a9bab0;
+        --teal: #0c5b4f;
+        --teal-bright: #12836e;
+        --teal-soft: #dcefe9;
+        --amber: #c26a12;
+        --amber-bright: #e07f1a;
+        --amber-soft: #fbeedd;
+        --red: #b3402a;
+        --chart-grid: #d5ddd7;
+        --chart-area: rgba(18, 131, 110, .13);
+        --chart-area2: rgba(224, 127, 26, .14);
+        --shadow: 0 1px 2px rgba(23,37,31,.06), 0 10px 30px rgba(23,37,31,.07);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #101613;
+          --bg-soft: #161d19;
+          --surface: #1a221e;
+          --surface-2: #212b26;
+          --ink: #eef3f0;
+          --ink-2: #c3d2c9;
+          --muted: #93a69b;
+          --line: #31413a;
+          --line-strong: #4b6257;
+          --teal: #3ec9ab;
+          --teal-bright: #55d8ba;
+          --teal-soft: #1d332c;
+          --amber: #eda040;
+          --amber-bright: #f2ab4e;
+          --amber-soft: #38291a;
+          --red: #e07a5f;
+          --chart-grid: #2c3a34;
+          --chart-area: rgba(62, 201, 171, .14);
+          --chart-area2: rgba(237, 160, 64, .13);
+          --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 32px rgba(0,0,0,.35);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+        font-size: 16px;
+        line-height: 1.75;
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap { max-width: 1060px; margin: 0 auto; padding: 0 20px 72px; }
+
+      /* ---------- Hero ---------- */
+      .hero { padding: 52px 0 8px; }
+      .doc-label {
+        display: inline-flex; align-items: center; gap: 10px;
+        font-size: 12.5px; font-weight: 700; letter-spacing: .14em;
+        color: var(--teal); text-transform: none;
+      }
+      .doc-label::before { content: ""; width: 34px; height: 2px; background: var(--teal); display: inline-block; }
+      .doc-meta { margin-left: auto; font-size: 12.5px; color: var(--muted); letter-spacing: .04em; font-weight: 500; }
+      .hero-top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+      h1 {
+        font-family: "Noto Serif JP", "Hiragino Mincho ProN", serif;
+        font-weight: 900;
+        font-size: clamp(30px, 5.6vw, 52px);
+        line-height: 1.32;
+        margin: 22px 0 0;
+        letter-spacing: .01em;
+      }
+      h1 .hl { color: var(--teal); }
+      h1 .hl2 { color: var(--amber); }
+      .hero-lead {
+        margin: 20px 0 0; max-width: 46em;
+        font-size: clamp(15px, 2vw, 17.5px); color: var(--ink-2); line-height: 1.9;
+      }
+      .hero-lead strong { color: var(--ink); }
+      .hero-points {
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 30px;
+      }
+      .hero-point {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+        padding: 16px 18px; box-shadow: var(--shadow);
+      }
+      .hero-point .num {
+        font-family: "Noto Serif JP", serif; font-weight: 900; font-size: 26px; line-height: 1.1; color: var(--teal);
+      }
+      .hero-point:nth-child(2) .num { color: var(--amber); }
+      .hero-point:nth-child(3) .num { color: var(--red); }
+      .hero-point p { margin: 6px 0 0; font-size: 13.5px; color: var(--ink-2); line-height: 1.65; }
+      .hero-point p b { color: var(--ink); display: block; font-size: 14.5px; margin-bottom: 2px; }
+
+      /* ---------- Sections ---------- */
+      section { margin-top: 56px; }
+      .sec-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 6px; }
+      .sec-no {
+        font-family: "Noto Serif JP", serif; font-weight: 900; font-size: 15px;
+        color: var(--surface); background: var(--teal); border-radius: 6px;
+        padding: 2px 10px; line-height: 1.6; flex: none;
+      }
+      .sec-no.amber { background: var(--amber); }
+      .sec-no.red { background: var(--red); }
+      h2 {
+        font-family: "Noto Serif JP", "Hiragino Mincho ProN", serif;
+        font-weight: 900; font-size: clamp(21px, 3.4vw, 29px); line-height: 1.45; margin: 0;
+      }
+      .sec-lead { color: var(--ink-2); max-width: 48em; margin: 8px 0 0; font-size: 15px; }
+      .panel {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+        box-shadow: var(--shadow); padding: clamp(16px, 3vw, 30px); margin-top: 18px;
+      }
+      .panel-note { font-size: 12.5px; color: var(--muted); margin: 12px 2px 0; }
+
+      svg text { font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif; }
+      .fig { width: 100%; height: auto; display: block; }
+
+      /* ---------- Concept explorer ---------- */
+      .explorer { display: grid; grid-template-columns: 300px 1fr; gap: 0; padding: 0; overflow: hidden; }
+      .stage-list { border-right: 1px solid var(--line); display: flex; flex-direction: column; }
+      .stage-btn {
+        appearance: none; border: 0; background: transparent; text-align: left; cursor: pointer;
+        padding: 14px 18px; display: flex; gap: 12px; align-items: flex-start;
+        border-bottom: 1px solid var(--line); color: var(--ink);
+        font-family: inherit; width: 100%;
+      }
+      .stage-btn:last-child { border-bottom: 0; }
+      .stage-btn:hover { background: var(--surface-2); }
+      .stage-btn[aria-selected="true"] { background: var(--teal-soft); }
+      .stage-btn .step {
+        flex: none; width: 26px; height: 26px; border-radius: 50%;
+        border: 2px solid var(--line-strong); color: var(--muted);
+        display: grid; place-items: center; font-size: 13px; font-weight: 700; margin-top: 2px;
+        background: var(--surface);
+      }
+      .stage-btn[aria-selected="true"] .step { background: var(--teal); border-color: var(--teal); color: #fff; }
+      @media (prefers-color-scheme: dark) { .stage-btn[aria-selected="true"] .step { color: #0c1712; } }
+      .stage-btn .sb-name { font-weight: 700; font-size: 15px; line-height: 1.4; display: block; }
+      .agent-tag {
+        display: inline-block; vertical-align: 2px; margin-left: 7px;
+        font-size: 10.5px; font-weight: 700; letter-spacing: .06em; line-height: 1.5;
+        color: var(--amber); background: var(--amber-soft);
+        border: 1px solid var(--amber); border-radius: 999px; padding: 1px 8px;
+      }
+      .stage-btn .sb-sub { font-size: 12px; color: var(--muted); display: block; line-height: 1.5; margin-top: 1px; }
+      .stage-detail { padding: clamp(18px, 3vw, 30px); }
+      .stage-detail .sd-kicker { font-size: 12px; font-weight: 700; letter-spacing: .12em; color: var(--amber); }
+      .stage-detail h3 { margin: 6px 0 0; font-size: clamp(19px, 2.6vw, 24px); font-weight: 900; line-height: 1.4; }
+      .stage-detail .sd-lead { margin: 10px 0 0; color: var(--ink-2); font-size: 15px; }
+      .sd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+      .sd-box { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; background: var(--surface-2); }
+      .sd-box h4 { margin: 0 0 6px; font-size: 12.5px; letter-spacing: .08em; color: var(--teal); font-weight: 700; }
+      .sd-box p { margin: 0; font-size: 14px; color: var(--ink-2); line-height: 1.7; }
+      .sd-box.before h4 { color: var(--muted); }
+      .sd-shift {
+        margin-top: 12px; border-radius: 10px; padding: 14px 16px;
+        background: var(--amber-soft); font-size: 14.5px; line-height: 1.7; color: var(--ink);
+      }
+      .sd-shift b { color: var(--amber); margin-right: 8px; }
+
+      /* ---------- Breadth / depth ---------- */
+      .bd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
+      .bd-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 22px 24px; }
+      .bd-card h3 { margin: 0; font-size: 17px; font-weight: 900; display: flex; align-items: center; gap: 10px; }
+      .bd-card h3 .axis {
+        font-size: 11.5px; font-weight: 700; letter-spacing: .1em; padding: 3px 9px; border-radius: 999px;
+        background: var(--teal); color: #fff;
+      }
+      @media (prefers-color-scheme: dark) { .bd-card h3 .axis { color: #0c1712; } }
+      .bd-card.depth h3 .axis { background: var(--amber); }
+      .bd-card > p { margin: 8px 0 0; font-size: 13.5px; color: var(--ink-2); }
+      .chip-flow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; align-items: center; }
+      .chip {
+        border: 1px solid var(--line-strong); border-radius: 999px; padding: 6px 13px;
+        font-size: 13.5px; font-weight: 500; background: var(--surface-2); line-height: 1.5;
+      }
+      .chip.hot { background: var(--teal-soft); border-color: var(--teal); color: var(--teal); font-weight: 700; }
+      .bd-card.depth .chip.hot { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+      .chip-arrow { color: var(--muted); font-size: 13px; }
+      .depth-steps { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+      .depth-step { display: flex; gap: 12px; align-items: baseline; font-size: 14px; }
+      .depth-step .bar { height: 10px; border-radius: 5px; background: var(--teal); flex: none; align-self: center; }
+      .depth-step:nth-child(1) .bar { width: 18%; opacity: .45; }
+      .depth-step:nth-child(2) .bar { width: 38%; opacity: .65; }
+      .depth-step:nth-child(3) .bar { width: 62%; opacity: .85; }
+      .depth-step:nth-child(4) .bar { width: 88%; background: var(--amber); }
+      .depth-step b { flex: none; min-width: 3.2em; }
+      .depth-step span { color: var(--ink-2); font-size: 13px; }
+
+      /* ---------- Concept cards ---------- */
+      .concept-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-top: 18px; }
+      .concept-card {
+        grid-column: span 2; background: var(--surface); border: 1px solid var(--line);
+        border-radius: 14px; box-shadow: var(--shadow); padding: 20px 20px 18px;
+        display: flex; flex-direction: column;
+      }
+      .concept-card.wide { grid-column: span 3; }
+      .concept-card .cc-top { display: flex; align-items: center; gap: 12px; }
+      .cc-icon {
+        width: 42px; height: 42px; flex: none; border-radius: 10px;
+        background: var(--teal-soft); color: var(--teal); display: grid; place-items: center;
+      }
+      .concept-card:nth-child(4) .cc-icon, .concept-card:nth-child(5) .cc-icon { background: var(--amber-soft); color: var(--amber); }
+      .cc-icon svg { width: 23px; height: 23px; }
+      .concept-card h3 { margin: 0; font-size: 16.5px; font-weight: 900; line-height: 1.4; }
+      .concept-card .cc-en { font-size: 11px; color: var(--muted); letter-spacing: .08em; font-weight: 500; display: block; margin-top: 1px; }
+      .concept-card .cc-one { margin: 12px 0 0; font-size: 14px; color: var(--ink-2); line-height: 1.75; }
+      .concept-card .cc-one b { color: var(--ink); }
+      .cc-eg {
+        margin-top: auto; padding-top: 12px;
+      }
+      .cc-eg div { border-top: 1px dashed var(--line-strong); padding-top: 10px; font-size: 12.5px; color: var(--muted); line-height: 1.65; }
+      .cc-eg b { color: var(--teal); font-weight: 700; margin-right: 6px; }
+      .concept-card:nth-child(4) .cc-eg b, .concept-card:nth-child(5) .cc-eg b { color: var(--amber); }
+
+      /* ---------- Gap / cycle ---------- */
+      .cycle { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 16px; }
+      .cycle-step {
+        border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; background: var(--surface-2);
+        position: relative;
+      }
+      .cycle-step .cs-no { font-size: 11px; font-weight: 700; letter-spacing: .1em; color: var(--red); }
+      .cycle-step h4 { margin: 4px 0 4px; font-size: 15px; font-weight: 700; }
+      .cycle-step p { margin: 0; font-size: 12.5px; color: var(--ink-2); line-height: 1.65; }
+      .cycle-step:not(:last-child)::after {
+        content: "›"; position: absolute; right: -11px; top: 50%; transform: translateY(-50%);
+        font-size: 20px; color: var(--muted); z-index: 1; font-weight: 700;
+      }
+
+      /* ---------- Stance ---------- */
+      .stance-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; }
+      .stance {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+        box-shadow: var(--shadow); padding: 22px;
+      }
+      .stance .st-no {
+        font-family: "Noto Serif JP", serif; font-size: 30px; font-weight: 900; color: var(--teal); line-height: 1;
+      }
+      .stance:nth-child(2) .st-no { color: var(--amber); }
+      .stance:nth-child(3) .st-no { color: var(--red); }
+      .stance h3 { margin: 10px 0 0; font-size: 16.5px; font-weight: 900; line-height: 1.5; }
+      .stance p { margin: 8px 0 0; font-size: 13.5px; color: var(--ink-2); line-height: 1.75; }
+
+      /* ---------- Closing ---------- */
+      .closing {
+        margin-top: 56px; border-radius: 16px; background: var(--teal); color: #fff;
+        padding: clamp(26px, 5vw, 44px); box-shadow: var(--shadow);
+      }
+      @media (prefers-color-scheme: dark) { .closing { background: #14532d; background: var(--teal-soft); color: var(--ink); border: 1px solid var(--line); } }
+      .closing .cl-label { font-size: 12px; font-weight: 700; letter-spacing: .14em; opacity: .85; }
+      .closing p.big {
+        font-family: "Noto Serif JP", serif; font-weight: 900;
+        font-size: clamp(21px, 3.6vw, 31px); line-height: 1.55; margin: 12px 0 0;
+      }
+      .closing p.sub { margin: 14px 0 0; font-size: 14.5px; line-height: 1.85; opacity: .92; max-width: 44em; }
+      footer { margin-top: 30px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
+
+      .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
+      .reveal.in { opacity: 1; transform: none; }
+      @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+
+      /* ---------- Responsive ---------- */
+      @media (max-width: 860px) {
+        .concept-grid { grid-template-columns: 1fr 1fr; }
+        .concept-card, .concept-card.wide { grid-column: span 1; }
+        .concept-card:last-child { grid-column: span 2; }
+        .cycle { grid-template-columns: 1fr 1fr; }
+        .cycle-step:nth-child(2)::after { display: none; }
+      }
+      @media (max-width: 680px) {
+        .wrap { padding: 0 14px 56px; }
+        .hero { padding-top: 36px; }
+        .hero-points { grid-template-columns: 1fr; }
+        .explorer { grid-template-columns: 1fr; }
+        .stage-list { display: grid; grid-template-columns: 1fr 1fr; border-right: 0; border-bottom: 1px solid var(--line); }
+        .stage-btn { padding: 12px 14px; align-items: center; }
+        .stage-btn:nth-child(odd) { border-right: 1px solid var(--line); }
+        .stage-btn:nth-last-child(-n+2) { border-bottom: 0; }
+        .stage-btn .sb-sub { display: none; }
+        .stage-btn .sb-name { font-size: 14px; }
+        .sd-grid { grid-template-columns: 1fr; }
+        .bd-grid { grid-template-columns: 1fr; }
+        .concept-grid { grid-template-columns: 1fr; }
+        .concept-card, .concept-card.wide, .concept-card:last-child { grid-column: span 1; }
+        .stance-grid { grid-template-columns: 1fr; }
+        .cycle { grid-template-columns: 1fr; }
+        .cycle-step::after { display: none !important; }
+      }
+      @media print {
+        body { background: #fff; }
+        .reveal { opacity: 1; transform: none; }
+        .stage-list { display: none; }
+        .explorer { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <p style="margin:0;padding-top:18px"><a href="index.html" style="color:var(--teal);font-weight:700;text-decoration:none">← 紹介ページに戻る</a></p>
+
+      <!-- ================= HERO ================= -->
+      <header class="hero">
+        <div class="hero-top">
+          <span class="doc-label">AI活用の資料</span>
+          <span class="doc-meta">2026年11月27日</span>
+        </div>
+        <h1>AIに「できること」は、<br /><span class="hl">広く</span>、<span class="hl2">深く</span>、<br />静かに広がり続けている</h1>
+        <p class="hero-lead">
+          ここ数年の変化は、単に「性能が上がった」だけではありません。
+          <strong>プロンプト、コンテキスト、ハーネス、コンピューターユーズ、常駐型プロアクティブ</strong>——
+          新しい<strong>概念</strong>が生まれるたびに、AIに任せられる仕事の範囲が一段ずつ広がってきました。
+          そして厄介なのは、<strong>ひとつの概念を理解しきる前に、次の進化がもう始まっている</strong>ことです。
+          この資料では、その全体像を図で整理します。
+        </p>
+        <div class="hero-points">
+          <div class="hero-point">
+            <div class="num">広さ × 深さ</div>
+            <p><b>できることが2方向に拡大</b>扱える仕事の種類（広さ）と、任せられる度合い（深さ）が同時に伸びている。</p>
+          </div>
+          <div class="hero-point">
+            <div class="num">5つの概念</div>
+            <p><b>進化の節目には名前がある</b>各概念は「AIとの関わり方」そのものの変化を指している。</p>
+          </div>
+          <div class="hero-point">
+            <div class="num">理解 ＜ 進化</div>
+            <p><b>学ぶ速度が追いつかない</b>概念を覚えること自体が目的化すると、置いていかれる構造になっている。</p>
+          </div>
+        </div>
+      </header>
+
+      <!-- ================= 01 全体マップ ================= -->
+      <section class="reveal">
+        <div class="sec-head"><span class="sec-no">図解 1</span><h2>全体マップ ― 横軸は「概念」、縦軸は「できること」</h2></div>
+        <p class="sec-lead">
+          横軸に概念の進化、縦軸にAIへ任せられる度合いを置くと、進化は右肩上がりの階段として見えてきます。
+          新しい概念が登場するたび、階段を一段上がり、「質問に答える道具」から「仕事を担う相手」へ近づいてきました。
+          なお「エージェント」は階段の1段ではなく、<strong>ハーネス以降の概念が積み重なった姿そのもの</strong>です。
+          そのため独立した段階にはせず、帯として示しました。前半は「AIに聞く・渡す」、帯の中は「AIが自分で考えて動く（エージェント）」と読むと、全体がすっきり見えます。
+        </p>
+        <div class="panel">
+          <svg class="fig" viewBox="0 0 960 520" role="img" aria-label="横軸に概念の進化、縦軸にできることの深さを置いた階段状の全体マップ">
+            <!-- grid -->
+            <g stroke="var(--chart-grid)" stroke-width="1">
+              <line x1="110" y1="60" x2="110" y2="430" />
+              <line x1="110" y1="430" x2="920" y2="430" />
+              <line x1="110" y1="337" x2="920" y2="337" stroke-dasharray="3 5" />
+              <line x1="110" y1="245" x2="920" y2="245" stroke-dasharray="3 5" />
+              <line x1="110" y1="152" x2="920" y2="152" stroke-dasharray="3 5" />
+              <line x1="110" y1="60" x2="920" y2="60" stroke-dasharray="3 5" />
+            </g>
+            <!-- agent band : harness onwards -->
+            <g>
+              <rect x="509" y="2" width="411" height="40" rx="8" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.2" />
+              <text x="714" y="21" text-anchor="middle" fill="var(--amber)" font-size="13.5" font-weight="700">エージェントの領域</text>
+              <text x="714" y="37" text-anchor="middle" fill="var(--muted)" font-size="11">ハーネス以降が積み重なった姿 ― AIが自分で考えて動く</text>
+              <line x1="509" y1="46" x2="509" y2="430" stroke="var(--amber)" stroke-width="1.6" stroke-dasharray="5 5" opacity=".75" />
+            </g>
+            <!-- area under stairs -->
+            <path d="M110,430 L110,368 L243,368 L243,322 L376,322 L376,276 L509,276 L509,230 L642,230 L642,184 L775,184 L775,122 L920,122 L920,430 Z" fill="var(--chart-area)" />
+            <!-- stairs line -->
+            <path d="M110,368 L243,368 L243,322 L376,322 L376,276 L509,276 L509,230 L642,230 L642,184 L775,184 L775,122 L920,122" fill="none" stroke="var(--teal)" stroke-width="3" stroke-linejoin="round" />
+            <!-- y axis labels -->
+            <g fill="var(--muted)" font-size="13" text-anchor="end">
+              <text x="98" y="434">聞く</text>
+              <text x="98" y="341">作らせる</text>
+              <text x="98" y="249">任せる</text>
+              <text x="98" y="156">実行させる</text>
+              <text x="98" y="64">先回りさせる</text>
+            </g>
+            <text x="110" y="34" fill="var(--ink-2)" font-size="13.5" font-weight="700">縦軸：できること（任せられる度合い）↑</text>
+            <!-- points + labels -->
+            <g font-size="14.5" font-weight="700" fill="var(--ink)">
+              <circle cx="150" cy="368" r="7" fill="var(--teal)" stroke="var(--surface)" stroke-width="2.5" />
+              <text x="150" y="340" text-anchor="middle">チャット</text>
+              <text x="150" y="398" text-anchor="middle" font-size="12" font-weight="500" fill="var(--muted)">質問に答える</text>
+
+              <circle cx="283" cy="322" r="7" fill="var(--teal)" stroke="var(--surface)" stroke-width="2.5" />
+              <text x="283" y="294" text-anchor="middle">プロンプト</text>
+              <text x="283" y="352" text-anchor="middle" font-size="12" font-weight="500" fill="var(--muted)">指示を設計する</text>
+
+              <circle cx="416" cy="276" r="7" fill="var(--teal)" stroke="var(--surface)" stroke-width="2.5" />
+              <text x="416" y="248" text-anchor="middle">コンテキスト</text>
+              <text x="416" y="306" text-anchor="middle" font-size="12" font-weight="500" fill="var(--muted)">前提を共有する</text>
+
+              <circle cx="549" cy="230" r="7" fill="var(--teal)" stroke="var(--surface)" stroke-width="2.5" />
+              <text x="549" y="202" text-anchor="middle">ハーネス</text>
+              <text x="549" y="260" text-anchor="middle" font-size="12" font-weight="500" fill="var(--muted)">仕組みに組み込む</text>
+
+              <circle cx="682" cy="184" r="7" fill="var(--amber-bright)" stroke="var(--surface)" stroke-width="2.5" />
+              <text x="682" y="156" text-anchor="middle">コンピューターユーズ</text>
+              <text x="682" y="214" text-anchor="middle" font-size="12" font-weight="500" fill="var(--muted)">画面を見て操作する</text>
+
+              <circle cx="838" cy="122" r="8" fill="var(--amber-bright)" stroke="var(--surface)" stroke-width="2.5" />
+              <text x="838" y="92" text-anchor="middle">常駐型プロアクティブ</text>
+              <text x="838" y="152" text-anchor="middle" font-size="12" font-weight="500" fill="var(--muted)">呼ばれなくても動く</text>
+            </g>
+            <!-- x axis -->
+            <text x="515" y="472" text-anchor="middle" fill="var(--ink-2)" font-size="13.5" font-weight="700">横軸：概念の進化（時間） →</text>
+            <text x="515" y="498" text-anchor="middle" fill="var(--muted)" font-size="12">新しい概念が生まれるたび、階段を一段上がる</text>
+          </svg>
+          <p class="panel-note">※ 階段は進化の方向を示す模式図です。各概念は前のものを置き換えるのではなく、積み重なっていきます。帯で示したハーネス以降（ハーネス／コンピューターユーズ／常駐型プロアクティブ）が、一般に「エージェント」と呼ばれる領域です。</p>
+        </div>
+      </section>
+
+      <!-- ================= 02 概念エクスプローラ ================= -->
+      <section>
+        <div class="sec-head"><span class="sec-no">図解 2</span><h2>階段を一段ずつ見る ― 何が変わったのか</h2></div>
+        <p class="sec-lead">左の段階を選ぶと、その概念で「何が新しくできるようになったか」を切り替えて表示します。ポイントは、変わったのはAIの頭の良さだけではなく、<strong>人とAIの関わり方</strong>だということです。</p>
+        <div class="panel explorer">
+          <div class="stage-list" role="tablist" aria-label="進化の段階">
+            <button class="stage-btn" role="tab" aria-selected="true" data-stage="0" type="button">
+              <span class="step">1</span>
+              <span><span class="sb-name">チャット</span><span class="sb-sub">質問すれば答える</span></span>
+            </button>
+            <button class="stage-btn" role="tab" aria-selected="false" data-stage="1" type="button">
+              <span class="step">2</span>
+              <span><span class="sb-name">プロンプト</span><span class="sb-sub">指示の設計が成果を決める</span></span>
+            </button>
+            <button class="stage-btn" role="tab" aria-selected="false" data-stage="2" type="button">
+              <span class="step">3</span>
+              <span><span class="sb-name">コンテキスト</span><span class="sb-sub">前提・資料・履歴を渡す</span></span>
+            </button>
+            <button class="stage-btn" role="tab" aria-selected="false" data-stage="3" type="button">
+              <span class="step">4</span>
+              <span><span class="sb-name">ハーネス<span class="agent-tag">エージェント</span></span><span class="sb-sub">道具・手順・制約で囲う</span></span>
+            </button>
+            <button class="stage-btn" role="tab" aria-selected="false" data-stage="4" type="button">
+              <span class="step">5</span>
+              <span><span class="sb-name">コンピューターユーズ<span class="agent-tag">エージェント</span></span><span class="sb-sub">画面を見て手を動かす</span></span>
+            </button>
+            <button class="stage-btn" role="tab" aria-selected="false" data-stage="5" type="button">
+              <span class="step">6</span>
+              <span><span class="sb-name">常駐型プロアクティブ<span class="agent-tag">エージェント</span></span><span class="sb-sub">先回りして気づき、動く</span></span>
+            </button>
+          </div>
+          <div class="stage-detail" role="tabpanel" aria-live="polite">
+            <div class="sd-kicker" id="sd-kicker">第1段階 ・ 対話の始まり</div>
+            <h3 id="sd-title">チャット ― 「聞けば答える」道具</h3>
+            <p class="sd-lead" id="sd-lead"></p>
+            <div class="sd-grid">
+              <div class="sd-box before"><h4>これまで</h4><p id="sd-before"></p></div>
+              <div class="sd-box"><h4>できるようになったこと</h4><p id="sd-after"></p></div>
+            </div>
+            <div class="sd-shift"><b>関わり方の変化</b><span id="sd-shift"></span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 03 広さと深さ ================= -->
+      <section class="reveal">
+        <div class="sec-head"><span class="sec-no">図解 3</span><h2>「広く、深く」とはどういうことか</h2></div>
+        <p class="sec-lead">拡大は2つの方向で同時に起きています。扱える仕事の<strong>種類が増える（広さ）</strong>ことと、1つの仕事を<strong>どこまで任せられるか（深さ）</strong>が伸びることです。この2つが掛け算になるため、体感の変化は直線ではなく加速度的に大きくなります。</p>
+        <div class="bd-grid">
+          <div class="bd-card">
+            <h3><span class="axis">横の広がり</span>扱える仕事の種類</h3>
+            <p>文章だけだった対象が、メディアと業務の両方向へ広がりました。</p>
+            <div class="chip-flow">
+              <span class="chip">文章</span><span class="chip-arrow">→</span>
+              <span class="chip">画像</span><span class="chip-arrow">→</span>
+              <span class="chip">音声・動画</span><span class="chip-arrow">→</span>
+              <span class="chip">コード</span><span class="chip-arrow">→</span>
+              <span class="chip">データ分析</span><span class="chip-arrow">→</span>
+              <span class="chip hot">業務の実行そのもの</span>
+            </div>
+            <div class="chip-flow">
+              <span class="chip">要約・翻訳</span>
+              <span class="chip">資料作成</span>
+              <span class="chip">調べもの</span>
+              <span class="chip">企画・壁打ち</span>
+              <span class="chip">アプリ開発</span>
+              <span class="chip hot">定型業務の運用</span>
+            </div>
+          </div>
+          <div class="bd-card depth">
+            <h3><span class="axis">縦の深まり</span>任せられる度合い</h3>
+            <p>人の役割は「作業する側」から「指示し、確認する側」へ移ってきました。</p>
+            <div class="depth-steps">
+              <div class="depth-step"><span class="bar"></span><b>補助</b><span>下書きや候補を出す。人間が仕上げる</span></div>
+              <div class="depth-step"><span class="bar"></span><b>代行</b><span>手順を渡せば一通りやり切る</span></div>
+              <div class="depth-step"><span class="bar"></span><b>自律</b><span>道具を使い、試行錯誤しながら進める</span></div>
+              <div class="depth-step"><span class="bar"></span><b>常駐</b><span>常に見ていて、必要なときに先に動く</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 04 5つの概念 ================= -->
+      <section class="reveal">
+        <div class="sec-head"><span class="sec-no amber">図解 4</span><h2>進化を駆動した5つの概念</h2></div>
+        <p class="sec-lead">いま押さえるべき概念はこの5つです。どれも「AIの機能名」ではなく、<strong>AIをどう使えば仕事になるか</strong>という考え方の名前です。</p>
+        <div class="concept-grid">
+          <article class="concept-card">
+            <div class="cc-top">
+              <span class="cc-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg></span>
+              <h3>プロンプト<span class="cc-en">PROMPT</span></h3>
+            </div>
+            <p class="cc-one"><b>指示の設計。</b>同じAIでも、目的・条件・形式をどう伝えるかで成果物の質が大きく変わる。「聞き方」から「指示書を書く技術」へ。</p>
+            <div class="cc-eg"><div><b>例</b>「要約して」ではなく「会議の決定事項だけを、担当者つきで3行に」</div></div>
+          </article>
+          <article class="concept-card">
+            <div class="cc-top">
+              <span class="cc-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></span>
+              <h3>コンテキスト<span class="cc-en">CONTEXT</span></h3>
+            </div>
+            <p class="cc-one"><b>前提の共有。</b>資料・履歴・ルールなど「言わなくても分かってほしい背景」を渡す量と質が、そのまま成果の質になる。指示より前提が効く時代へ。</p>
+            <div class="cc-eg"><div><b>例</b>過去の資料や社内ルールを読み込ませてから下書きをさせる</div></div>
+          </article>
+          <article class="concept-card">
+            <div class="cc-top">
+              <span class="cc-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M7 14h4M7 17h7"/></svg></span>
+              <h3>ハーネス<span class="cc-en">HARNESS</span></h3>
+            </div>
+            <p class="cc-one"><b>AIを囲う仕組み。</b>使える道具、手順、権限、チェックの枠組みを用意し、AIがその中で安全に・繰り返し働けるようにする設計。賢さより「環境」が成果を決める。</p>
+            <div class="cc-eg"><div><b>例</b>参照できる資料、使えるツール、承認が必要な操作をあらかじめ決めておく</div></div>
+          </article>
+          <article class="concept-card wide">
+            <div class="cc-top">
+              <span class="cc-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><path d="m9 8 5 3-5 3z"/></svg></span>
+              <h3>コンピューターユーズ<span class="cc-en">COMPUTER USE</span></h3>
+            </div>
+            <p class="cc-one"><b>画面を見て、手を動かす。</b>AIが人と同じように画面を認識し、マウスやキーボードを操作する。専用の連携（API）がなくても、人がPCでやっている作業そのものを代行できるようになった。チャット欄の中にいたAIが、デスクトップへ出てきた転換点。</p>
+            <div class="cc-eg"><div><b>例</b>Web画面を開いて情報を集める、表計算ソフトへ転記する、申請画面を操作する</div></div>
+          </article>
+          <article class="concept-card wide">
+            <div class="cc-top">
+              <span class="cc-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5S12 2 12 2 9.5 7.9 8 9.5 5 13 5 15a7 7 0 0 0 7 7z" opacity="0"/><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg></span>
+              <h3>常駐型プロアクティブ<span class="cc-en">ALWAYS-ON / PROACTIVE</span></h3>
+            </div>
+            <p class="cc-one"><b>呼ばれなくても、気づいて動く。</b>AIが常駐し、状況の変化を見張って、頼まれる前に提案や準備をする。「こちらから開いて使う道具」から「向こうから声をかけてくる相棒」へ。活用の主導権が、人からAI側へも広がり始めた段階。</p>
+            <div class="cc-eg"><div><b>例</b>予定や期限の変化に気づいて知らせる、必要な資料を先に用意しておく</div></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ================= 05 理解が追いつかない ================= -->
+      <section class="reveal">
+        <div class="sec-head"><span class="sec-no red">図解 5</span><h2>概念を理解する前に、次の進化が起きている</h2></div>
+        <p class="sec-lead">
+          問題は個人の勉強不足ではありません。<strong>進化の速度そのものが、人の理解の速度を上回っている</strong>という構造の問題です。
+          概念が「教科書に載る頃」には、現場の前提はすでに次へ移っています。
+        </p>
+        <div class="panel">
+          <svg class="fig" viewBox="0 0 960 430" role="img" aria-label="AIの進化速度の曲線と人の理解速度の直線の差が広がっていく図">
+            <g stroke="var(--chart-grid)" stroke-width="1">
+              <line x1="90" y1="30" x2="90" y2="350" />
+              <line x1="90" y1="350" x2="920" y2="350" />
+              <line x1="90" y1="262" x2="920" y2="262" stroke-dasharray="3 5" />
+              <line x1="90" y1="175" x2="920" y2="175" stroke-dasharray="3 5" />
+              <line x1="90" y1="87" x2="920" y2="87" stroke-dasharray="3 5" />
+            </g>
+            <!-- gap area -->
+            <path d="M100,340 C300,330 480,290 640,205 C760,142 850,80 915,42 L915,150 C760,215 480,300 100,340 Z" fill="var(--chart-area2)" />
+            <!-- evolution curve -->
+            <path d="M100,340 C300,330 480,290 640,205 C760,142 850,80 915,42" fill="none" stroke="var(--amber-bright)" stroke-width="3.5" stroke-linecap="round" />
+            <!-- understanding line -->
+            <path d="M100,340 C350,305 650,215 915,150" fill="none" stroke="var(--teal)" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 0" />
+            <g font-size="15" font-weight="700">
+              <text x="700" y="66" fill="var(--amber)">AIの進化</text>
+              <text x="700" y="88" fill="var(--muted)" font-size="12" font-weight="500">概念が生まれるペースは加速する</text>
+              <text x="330" y="238" fill="var(--teal)">人の理解・習熟</text>
+              <text x="330" y="260" fill="var(--muted)" font-size="12" font-weight="500">学びは直線的にしか進まない</text>
+            </g>
+            <!-- gap annotation -->
+            <line x1="800" y1="105" x2="800" y2="168" stroke="var(--red)" stroke-width="2" />
+            <path d="M800,105 l-5,10 h10 z" fill="var(--red)" />
+            <path d="M800,168 l-5,-10 h10 z" fill="var(--red)" />
+            <text x="812" y="132" fill="var(--red)" font-size="14" font-weight="700">差（ギャップ）は</text>
+            <text x="812" y="154" fill="var(--red)" font-size="14" font-weight="700">広がり続ける</text>
+            <!-- stage markers on evolution curve -->
+            <g fill="var(--ink)" font-size="12.5" font-weight="700">
+              <circle cx="205" cy="334" r="5" fill="var(--amber-bright)" stroke="var(--surface)" stroke-width="2" />
+              <text x="205" y="378" text-anchor="middle">プロンプト</text>
+              <circle cx="420" cy="300" r="5" fill="var(--amber-bright)" stroke="var(--surface)" stroke-width="2" />
+              <text x="420" y="378" text-anchor="middle">コンテキスト</text>
+              <circle cx="610" cy="222" r="5" fill="var(--amber-bright)" stroke="var(--surface)" stroke-width="2" />
+              <text x="610" y="378" text-anchor="middle">ハーネス</text>
+              <circle cx="755" cy="140" r="5" fill="var(--amber-bright)" stroke="var(--surface)" stroke-width="2" />
+              <text x="755" y="378" text-anchor="middle">コンピューターユーズ</text>
+              <circle cx="895" cy="52" r="5" fill="var(--amber-bright)" stroke="var(--surface)" stroke-width="2" />
+              <text x="868" y="378" text-anchor="middle">常駐型プロアクティブ</text>
+            </g>
+            <text x="90" y="408" fill="var(--muted)" font-size="12.5">「プロンプトの書き方」を覚えた頃には前提はコンテキストへ。その次はハーネスへ——前提が移るたび、学び直しが発生する。</text>
+          </svg>
+        </div>
+        <div class="cycle" aria-label="概念のライフサイクル">
+          <div class="cycle-step"><span class="cs-no">STEP 1</span><h4>新しい概念が生まれる</h4><p>できることが一段広がる。最初は一部の人だけが使う。</p></div>
+          <div class="cycle-step"><span class="cs-no">STEP 2</span><h4>言葉が広まり、学び始める</h4><p>解説や研修が出回り、「理解しよう」とする人が増える。</p></div>
+          <div class="cycle-step"><span class="cs-no">STEP 3</span><h4>当たり前になり、溶け込む</h4><p>概念は意識されなくなり、道具の標準機能になっていく。</p></div>
+          <div class="cycle-step"><span class="cs-no">STEP 4</span><h4>その頃には次が生まれている</h4><p>STEP 1に戻る。サイクル自体が短くなっているのが現在地。</p></div>
+        </div>
+      </section>
+
+      <!-- ================= 06 向き合い方 ================= -->
+      <section class="reveal">
+        <div class="sec-head"><span class="sec-no">提言</span><h2>では、どう向き合えばいいか</h2></div>
+        <p class="sec-lead">追いつけないことを前提に、向き合い方を変える必要があります。概念は「覚える対象」から「使いながら掴む地図」へ。</p>
+        <div class="stance-grid">
+          <div class="stance">
+            <div class="st-no">01</div>
+            <h3>概念は「地図」として使う</h3>
+            <p>細部まで暗記するのではなく、「いま自分が階段のどこにいるか」「次に何が来るか」を見渡すために概念を使う。地図は眺めるもので、暗唱するものではありません。</p>
+          </div>
+          <div class="stance">
+            <div class="st-no">02</div>
+            <h3>理解より先に、小さく触る</h3>
+            <p>分かったつもりになる前に、実際の仕事ひとつで試す。進化が速い領域では、使った経験のほうが知識より長持ちします。試行の単位は小さく、頻度は高く。</p>
+          </div>
+          <div class="stance">
+            <div class="st-no">03</div>
+            <h3>「機能」ではなく「仕事」で考える</h3>
+            <p>新機能を追うのではなく、「この仕事はどこまで任せられるか」で見る。仕事単位で考えれば、概念が入れ替わっても判断の軸はぶれません。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Closing ================= -->
+      <div class="closing reveal">
+        <span class="cl-label">まとめ</span>
+        <p class="big">AI活用は、「ツールの使い方」を学ぶ段階から、<br />「働き方を設計する」段階へ移った。</p>
+        <p class="sub">
+          プロンプトから常駐型プロアクティブまで、概念の進化は一貫して「AIに任せられる範囲」を広げてきました。
+          概念の名前を覚えること自体に価値があるのではありません。大事なのは、階段が上がるたびに
+          「自分の仕事のどこを任せ直すか」を考え続けることです。次の概念は、もう生まれているかもしれません。
+        </p>
+      </div>
+
+      <footer>
+        <span>AI活用の資料 ― できることと概念の進化</span>
+        <span>2026年11月27日 作成</span>
+      </footer>
+    </div>
+
+    <script>
+      var stages = [
+        {
+          kicker: "第1段階 ・ 対話の始まり",
+          title: "チャット ― 「聞けば答える」道具",
+          lead: "ブラウザの入力欄に質問を打つと、文章で答えが返ってくる。AI活用はこの形から始まりました。調べものや文章の下書きは速くなりましたが、あくまで「その場限りの相談相手」です。",
+          before: "検索エンジンで自分で探し、自分で読んで、自分で書く。",
+          after: "要約、翻訳、文章の下書き、アイデア出しを、その場で頼めるようになった。",
+          shift: "「自分で探す」から「聞いてみる」へ。ただし、頼み方も前提も毎回ゼロから説明する必要があった。"
+        },
+        {
+          kicker: "第2段階 ・ 指示の技術",
+          title: "プロンプト ― 成果は「指示の設計」で決まる",
+          lead: "同じAIでも、指示の書き方ひとつで成果物の質がまったく違うことが分かりました。目的、条件、出力形式、例示まで含めて伝える「プロンプト」が、AI活用の最初の専門スキルになりました。",
+          before: "一言の質問で、当たり外れの大きい答えが返ってくる。",
+          after: "役割・条件・形式を指定することで、実務に使える品質の成果物を安定して引き出せる。",
+          shift: "「聞き方」の工夫から「指示書を書く」仕事へ。AIの性能ではなく、人の伝える力がボトルネックになった。"
+        },
+        {
+          kicker: "第3段階 ・ 前提の共有",
+          title: "コンテキスト ― 指示より「前提」が効く",
+          lead: "資料、過去のやり取り、社内ルール、好みの文体——AIに渡す背景情報（コンテキスト）の量と質が、そのまま成果の質を決めるようになりました。「何を聞くか」より「何を渡しておくか」の時代です。",
+          before: "毎回、背景を一から説明しないと的外れな答えになる。",
+          after: "資料や履歴を読み込ませることで、自社の事情や自分の文脈に沿った答えが返る。",
+          shift: "単発の相談から「文脈を共有した相手」へ。AIは、新人に毎回説明する相手から、事情を知る同僚に近づいた。"
+        },
+        {
+          kicker: "第4段階 ・ 仕組みへの組み込み",
+          title: "ハーネス ― AIを「囲って」働かせる",
+          lead: "ハーネスとは、AIが使える道具・参照できる情報・守るべき手順や権限といった「働く環境」の設計です。モデル自体の賢さよりも、どう囲って仕事に組み込むかで、実務の成果と安全性が決まるようになりました。",
+          before: "賢いが、道具も権限もなく、チャット欄の中でしか働けない。",
+          after: "ファイル操作や外部ツール、承認フローと組み合わさり、繰り返しの業務を担える。",
+          shift: "「AIを使う」から「AIが働ける環境を作る」へ。人の仕事は、作業から設計と監督へ移り始めた。"
+        },
+        {
+          kicker: "第5段階 ・ デスクトップへの進出",
+          title: "コンピューターユーズ ― 画面を見て、手を動かす",
+          lead: "AIが画面を認識し、マウスやキーボードを人と同じように操作します。システム連携の有無に関係なく、「人がPCの前でやっている作業」そのものを代行できるようになったのが大きな転換です。",
+          before: "AIは文章を返すだけ。実際の入力や操作は人がやる。",
+          after: "Webやアプリの画面を開き、確認し、入力し、転記するところまで任せられる。",
+          shift: "「答えをもらう」から「操作を任せる」へ。AIの居場所がチャット欄からデスクトップ全体へ広がった。"
+        },
+        {
+          kicker: "第6段階 ・ 主導権の変化",
+          title: "常駐型プロアクティブ ― 呼ばれなくても動く",
+          lead: "AIが常駐し、予定・期限・状況の変化を見張って、頼まれる前に気づいて知らせ、準備を進めます。これまでの「人が開いて使う道具」とは逆に、AIの側から働きかけてくる形です。",
+          before: "AIは待っているだけ。使うかどうかは毎回人の判断と手間次第。",
+          after: "変化への気づき、リマインド、先回りの下準備まで、AI側から提案が来る。",
+          shift: "「使う道具」から「一緒に働く相棒」へ。人が担うのは、提案を受けるかどうかの判断と、最終確認になった。"
+        }
+      ];
+
+      var buttons = Array.prototype.slice.call(document.querySelectorAll(".stage-btn"));
+      var el = {
+        kicker: document.getElementById("sd-kicker"),
+        title: document.getElementById("sd-title"),
+        lead: document.getElementById("sd-lead"),
+        before: document.getElementById("sd-before"),
+        after: document.getElementById("sd-after"),
+        shift: document.getElementById("sd-shift")
+      };
+      function showStage(i) {
+        var s = stages[i];
+        el.kicker.textContent = s.kicker;
+        el.title.textContent = s.title;
+        el.lead.textContent = s.lead;
+        el.before.textContent = s.before;
+        el.after.textContent = s.after;
+        el.shift.textContent = s.shift;
+        buttons.forEach(function (b, j) {
+          b.setAttribute("aria-selected", j === i ? "true" : "false");
+        });
+      }
+      buttons.forEach(function (b, i) {
+        b.addEventListener("click", function () { showStage(i); });
+      });
+      showStage(0);
+
+      // Reveal on scroll (subtle, respects reduced motion)
+      var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!reduced && "IntersectionObserver" in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+          });
+        }, { threshold: 0.08 });
+        document.querySelectorAll(".reveal").forEach(function (n) { io.observe(n); });
+      } else {
+        document.querySelectorAll(".reveal").forEach(function (n) { n.classList.add("in"); });
+      }
+    </script>
+  </body>
+</html>

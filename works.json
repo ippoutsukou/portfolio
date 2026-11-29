@@ -386,5 +386,17 @@
                      "習慣化",
                      "記録"
                  ]
+    },
+    {
+        "title":  "AIのしくみ図解：製品の中で動くモデル",
+        "description":  "ChatGPT・Gemini・Claude・Copilotなどの「使う製品」と、その中で動く「モデル」を2段で整理した図解。製品を押すと中のモデルが、モデルを押すとそれを使う製品が光る単一HTML。",
+        "href":  "works/ai-layers/",
+        "image":  "works/61_image/ai-layers.webp",
+        "alt":  "AIエコシステムの階層構造とモデル体系の図解",
+        "tags":  [
+                     "HTML/CSS/JS",
+                     "生成AI",
+                     "図解"
+                 ]
     }
 ]

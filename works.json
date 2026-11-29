@@ -398,5 +398,29 @@
                      "生成AI",
                      "図解"
                  ]
+    },
+    {
+        "title":  "AI活用の進化と段階マップ",
+        "description":  "チャットから常駐型プロアクティブまで、AIに任せられることの広がりを6段の階段で整理した資料。段階を選ぶと、何が変わったのかを切り替えて表示する単一HTML。",
+        "href":  "works/ai-evolution-stairs/",
+        "image":  "works/61_image/ai-evolution-stairs.webp",
+        "alt":  "AI活用の進化と段階マップの図解",
+        "tags":  [
+                     "HTML/CSS/JS",
+                     "生成AI",
+                     "図解"
+                 ]
+    },
+    {
+        "title":  "AIで作るコンテナ船の3Dモデル",
+        "description":  "AIがプログラム（コード）を書いて組み立てたコンテナ船の3Dモデルを、ブラウザ上で回転・拡大して見られるビューア。画面操作ではなくコードで作った例。外部ライブラリなしのWebGL単一HTML。",
+        "href":  "works/container-ship-3d/",
+        "image":  "works/61_image/container-ship-3d.webp",
+        "alt":  "AIで作るコンテナ船の3Dモデルの紹介図解",
+        "tags":  [
+                     "WebGL",
+                     "生成AI",
+                     "3Dモデル"
+                 ]
     }
 ]

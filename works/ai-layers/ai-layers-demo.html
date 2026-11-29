@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIのしくみ — 製品の中で動くモデル</title>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --bg:#f4f7fb; --text:#17324d; --muted:#5c7188; --line:#dbe5ef;
+    --blue:#3b82f6; --blue2:#eaf3ff;
+    --green:#16a34a; --green2:#ecfdf3;
+    --purple:#7c3aed; --purple2:#f3ecff;
+    --pink:#ec4899; --pink2:#fff1f8;
+    --amber:#f59e0b; --amber2:#fff6df;
+    --shadow:0 8px 28px rgba(17,38,69,.08);
+  }
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1280px;margin:auto;padding:24px}
+  header{background:linear-gradient(180deg,#fff,#f9fbff);border:1px solid var(--line);border-radius:24px;padding:22px 22px 16px;box-shadow:var(--shadow)}
+  h1{margin:0;font-size:clamp(26px,4vw,40px);letter-spacing:.02em}
+  .lead{margin:10px 0 0;color:var(--muted);font-size:clamp(15px,2vw,18px)}
+  .mini-note{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .pill{padding:8px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:13px;color:var(--muted)}
+
+  section{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--shadow)}
+  .section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  h2{margin:0;font-size:21px}
+  .sub{color:var(--muted);font-size:14px}
+  .controls{display:flex;gap:8px;flex-wrap:wrap}
+  button{font:inherit;cursor:pointer;border:2px solid var(--line);background:#fff;color:var(--text);border-radius:14px;padding:11px 14px;transition:.18s}
+  button:hover,button:focus-visible{border-color:#7aa9f9;outline:none}
+  .reset{padding:9px 13px}
+
+  .product-picker{display:flex;flex-direction:column;gap:12px}
+  .picker-group{display:flex;flex-direction:column;gap:8px}
+  .picker-caption{font-size:12px;font-weight:700;color:var(--muted);padding-left:2px}
+  .picker-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  .picker-row.agent-row{grid-template-columns:repeat(5,1fr)}
+  .pick-btn{text-align:left;min-height:70px}
+  .pick-btn strong{display:block;font-size:16px}
+  .pick-btn small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+  .pick-btn.active{background:var(--blue2);border-color:var(--blue);box-shadow:0 0 0 2px #bed7ff inset}
+  .pick-btn.dim{opacity:.42}
+
+  .arrow{display:flex;align-items:center;justify-content:center;gap:10px;color:#376db8;font-weight:800;padding:10px 0;font-size:18px}
+  .arrow .v{font-size:28px;line-height:1}
+
+  .product-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .product-card{border:2px solid var(--line);border-radius:20px;padding:14px;background:linear-gradient(180deg,#fff,#fbfdff);position:relative;transition:.18s}
+  .product-card.active{border-color:var(--blue);box-shadow:0 0 0 3px #d6e7ff inset, var(--shadow)}
+  .product-card.dim{opacity:.4}
+  .product-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .product-title{font-size:20px;font-weight:800;line-height:1.2}
+  .product-desc{font-size:13px;color:var(--muted);margin-top:4px}
+  .logo{min-width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;font-weight:700;color:#fff}
+  .l-openai{background:#10b981}.l-google{background:#4f46e5}.l-anthropic{background:#f97316}.l-microsoft{background:#0ea5e9}
+  .inside{margin-top:10px;border-radius:16px;padding:12px;border:1px dashed #cdd9e6;background:#f9fbff}
+  .inside h3{margin:0 0 8px;font-size:14px;color:#355577}
+  .model-wrap{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{border:none;border-radius:999px;padding:8px 10px;font-size:13px;font-weight:700;line-height:1.15;display:inline-flex;align-items:center;gap:6px}
+  .chip small{display:inline;color:inherit;font-size:11px;opacity:.82;margin:0}
+  .chip.gpt{background:var(--green2);color:#166534;border:1px solid #b7efca}
+  .chip.gemini{background:var(--purple2);color:#5b21b6;border:1px solid #d9c7ff}
+  .chip.claude{background:#fff1e8;color:#b45309;border:1px solid #ffd3b1}
+  .chip.image{background:var(--pink2);color:#be185d;border:1px solid #f8bfd9}
+  .chip.other{background:#eef4ff;color:#1d4ed8;border:1px solid #bfd5ff}
+  .chip.active{box-shadow:0 0 0 3px rgba(59,130,246,.18);transform:translateY(-1px)}
+
+  .catalog{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .family{border-radius:18px;padding:14px;border:2px solid var(--line);background:#fafcff}
+  .family h3{margin:0 0 10px;font-size:17px}
+  .family p{margin:0 0 10px;color:var(--muted);font-size:13px}
+  .family .stack{display:flex;flex-wrap:wrap;gap:8px}
+  .family.gpt{background:linear-gradient(180deg,#fbfffd,#f1fff7)}
+  .family.gemini{background:linear-gradient(180deg,#fcfaff,#f6f0ff)}
+  .family.claude{background:linear-gradient(180deg,#fffdfa,#fff5eb)}
+  .family.image{background:linear-gradient(180deg,#fffafe,#fff1f8)}
+
+  .detail{margin-top:12px;background:#edf5ff;border:1px solid #cfe0f8;color:#21486d;border-radius:16px;padding:14px;min-height:68px}
+  .legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+  .legend span{font-size:13px;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 10px}
+  footer{padding:12px 4px 4px;color:var(--muted);font-size:12px}
+  details{margin-top:8px}
+  a{color:#245c9b}
+
+  @media (max-width:1050px){
+    .picker-row{grid-template-columns:repeat(3,1fr)}
+    .picker-row.agent-row{grid-template-columns:repeat(3,1fr)}
+    .product-grid{grid-template-columns:1fr 1fr}
+    .catalog{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:720px){
+    main{padding:12px}
+    .picker-row,.picker-row.agent-row,.product-grid,.catalog{grid-template-columns:1fr}
+    section{padding:14px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <p style="margin:0 0 12px"><a href="index.html" style="font-weight:700;text-decoration:none">← 紹介ページに戻る</a></p>
+  <header>
+    <h1>AIは「製品の中でモデルが動く」と考えると分かりやすい</h1>
+    <p class="lead">上：<b>使う製品</b>　／　下：<b>中で動くモデル</b></p>
+    <div class="mini-note">
+      <span class="pill">① 製品を押す → 中のモデルが光る</span>
+      <span class="pill">② モデルを押す → そのモデルを使う製品が光る</span>
+      <span class="pill">Copilot は <b>製品名</b>。モデル名ではありません。</span>
+    </div>
+  </header>
+
+  <section>
+    <div class="section-head">
+      <div>
+        <h2>① 製品・サービスを選ぶ</h2>
+        <div class="sub">まずは、使う入口を見る</div>
+      </div>
+      <div class="controls">
+        <button id="resetBtn" class="reset">全体表示</button>
+      </div>
+    </div>
+    <div class="product-picker" id="productPicker"></div>
+  </section>
+
+  <div class="arrow"><span class="v">↓</span><span>製品の中で、こうしたモデルが動く</span></div>
+
+  <section>
+    <div class="section-head">
+      <div>
+        <h2>② 製品の箱の中を見る</h2>
+        <div class="sub">各製品の中に、代表的なモデルを入れて表示</div>
+      </div>
+    </div>
+    <div class="product-grid" id="productGrid"></div>
+    <div class="detail" id="detailBox" aria-live="polite">製品またはモデルを押すと、つながりが分かります。</div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <div>
+        <h2>③ モデル一覧</h2>
+        <div class="sub">頭脳・エンジン側から見る</div>
+      </div>
+    </div>
+    <div class="legend">
+      <span>🧠 文章・会話・推論</span>
+      <span>🎨 画像生成</span>
+      <span>※ 代表例。実際の提供は契約・時期で変わります。</span>
+    </div>
+    <div class="catalog" id="catalog"></div>
+  </section>
+
+  <footer>
+    2026年11月29日時点の概念図です。製品ごとに利用モデルや選択可否は変わります。<br>
+    <b>補足:</b> モデル系統の代表例を表示しています。通常のチャット画面で全モデルを直接選択できるという意味ではありません。API・開発機能・契約によって利用可否は異なります。
+    <details>
+      <summary>参考リンク</summary>
+      <a href="https://developers.openai.com/api/docs/models">OpenAI</a> ・
+      <a href="https://deepmind.google/models/gemini/">Google Gemini</a> ・
+      <a href="https://www.anthropic.com/news/models">Anthropic Claude</a> ・
+      <a href="https://www.microsoft.com/ja-jp/microsoft-copilot">Microsoft Copilot</a>
+    </details>
+  </footer>
+</main>
+
+<script>
+const products = [
+  {
+    id:'chatgpt', name:'ChatGPT', maker:'OpenAI', family:'openai', icon:'◎',
+    desc:'会話・調査・作成',
+    models:['astra','gpt62','terra','luna','gptImage']
+  },
+  {
+    id:'gemini', name:'Gemini', maker:'Google', family:'google', icon:'✦',
+    desc:'会話・調査・生成',
+    models:['carbon','neon','hydrogen','nanoBanana']
+  },
+  {
+    id:'claude', name:'Claude', maker:'Anthropic', family:'anthropic', icon:'✺',
+    desc:'会話・文章・分析',
+    models:['fable','opus55','sonnet55','haiku55']
+  },
+  {
+    id:'copilot', name:'Microsoft Copilot', maker:'Microsoft', family:'microsoft', icon:'◧',
+    desc:'仕事のAI入口',
+    models:['gptFamily','claudeFamily']
+  },
+  {
+    id:'codex', name:'Codex', maker:'OpenAI', family:'openai', icon:'⌘',
+    desc:'開発・コード作業',
+    models:['astra','gpt62','terra','luna']
+  },
+  {
+    id:'claudeCode', name:'Claude Code', maker:'Anthropic', family:'anthropic', icon:'⌥',
+    desc:'開発・コード作業',
+    models:['fable','opus55','sonnet55','haiku55']
+  }
+];
+
+const modelFamilies = [
+  {
+    id:'fam-gpt', name:'GPT系', klass:'gpt', note:'OpenAI系の言語モデル',
+    items:['astra','gpt62','terra','luna','gptFamily']
+  },
+  {
+    id:'fam-gemini', name:'Gemini系', klass:'gemini', note:'Google系の言語・マルチモーダル',
+    items:['carbon','neon','hydrogen']
+  },
+  {
+    id:'fam-claude', name:'Claude系', klass:'claude', note:'Anthropic系の言語モデル',
+    items:['fable','opus55','sonnet55','haiku55','claudeFamily']
+  },
+  {
+    id:'fam-image', name:'画像生成系', klass:'image', note:'画像を作るモデル',
+    items:['gptImage','nanoBanana']
+  }
+];
+
+const models = {
+  gpt62:{id:'gpt62', name:'GPT-6.2 Sol', type:'gpt', label:'🧠', desc:'汎用の会話・作成'},
+  terra:{id:'terra', name:'GPT-6.1 Terra', type:'gpt', label:'🧠', desc:'高速・効率重視'},
+  luna:{id:'luna', name:'GPT-6 Luna', type:'gpt', label:'🧠', desc:'軽量・高速'},
+  gptFamily:{id:'gptFamily', name:'GPT系', type:'other', label:'🧠', desc:'Copilotで使われる系統の表現'},
+  neon:{id:'neon', name:'Gemini 4 Neon', type:'gemini', label:'🧠', desc:'速さとバランス'},
+  carbon:{id:'carbon', name:'Gemini 4 Carbon', type:'gemini', label:'🧠', desc:'深い推論'},
+  hydrogen:{id:'hydrogen', name:'Gemini 4 Hydrogen', type:'gemini', label:'🧠', desc:'高速な作業'},
+  astra:{id:'astra', name:'GPT-6.2 Astra', type:'gpt', label:'🧠', desc:'最高性能クラス'},
+  fable:{id:'fable', name:'Claude Fable 5.2', type:'claude', label:'🧠', desc:'最高性能クラス'},
+  opus55:{id:'opus55', name:'Claude Opus 5.5', type:'claude', label:'🧠', desc:'難しい課題'},
+  sonnet55:{id:'sonnet55', name:'Claude Sonnet 5.5', type:'claude', label:'🧠', desc:'汎用・開発'},
+  haiku55:{id:'haiku55', name:'Claude Haiku 5.5', type:'claude', label:'🧠', desc:'高速・軽量'},
+  claudeFamily:{id:'claudeFamily', name:'Claude系', type:'other', label:'🧠', desc:'Copilotの一部機能で使われる系統表現'},
+  gptImage:{id:'gptImage', name:'GPT Image', type:'image', label:'🎨', desc:'画像生成・編集'},
+  nanoBanana:{id:'nanoBanana', name:'Nano Banana', type:'image', label:'🎨', desc:'画像生成'}
+};
+
+let selected = null; // {kind:'product'|'model', id:'...'}
+
+const $ = s => document.getElementById(s);
+
+function logoClass(family){
+  return family==='openai' ? 'l-openai' : family==='google' ? 'l-google' : family==='anthropic' ? 'l-anthropic' : 'l-microsoft';
+}
+function chipClass(type){
+  if(type==='gpt') return 'gpt';
+  if(type==='gemini') return 'gemini';
+  if(type==='claude') return 'claude';
+  if(type==='image') return 'image';
+  return 'other';
+}
+
+function renderProductPicker(){
+  const mainProducts = products.filter(p => !['codex','claudeCode'].includes(p.id));
+  const agentProducts = products.filter(p => ['codex','claudeCode'].includes(p.id));
+
+  const buttonHTML = (p) => `
+    <button class="pick-btn" data-kind="product" data-id="${p.id}">
+      <strong>${p.name}</strong>
+      <small>${p.desc}</small>
+    </button>
+  `;
+
+  $('productPicker').innerHTML = `
+    <div class="picker-group">
+      <div class="picker-row">
+        ${mainProducts.map(buttonHTML).join('')}
+      </div>
+    </div>
+    <div class="picker-group">
+      <div class="picker-caption">開発系AIエージェント</div>
+      <div class="picker-row agent-row">
+        ${agentProducts.map(buttonHTML).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function modelChip(id){
+  const m = models[id];
+  return `<button class="chip ${chipClass(m.type)}" data-kind="model" data-id="${m.id}" title="${m.desc}">
+    <span>${m.label}</span><span>${m.name}</span>
+  </button>`;
+}
+
+function renderProductGrid(){
+  $('productGrid').innerHTML = products.map(p => `
+    <div class="product-card" data-card="${p.id}">
+      <div class="product-top">
+        <div>
+          <div class="product-title">${p.name}</div>
+          <div class="product-desc">${p.maker} ｜ ${p.desc}</div>
+        </div>
+        <div class="logo ${logoClass(p.family)}">${p.icon}</div>
+      </div>
+      <div class="inside">
+        <h3>この製品の中で動く代表モデル</h3>
+        <div class="model-wrap">
+          ${p.models.map(modelChip).join('')}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderCatalog(){
+  $('catalog').innerHTML = modelFamilies.map(f => `
+    <div class="family ${f.klass}">
+      <h3>${f.name}</h3>
+      <p>${f.note}</p>
+      <div class="stack">
+        ${f.items.map(modelChip).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function getRelatedProductsByModel(modelId){
+  return products.filter(p => p.models.includes(modelId)).map(p => p.id);
+}
+function getRelatedModelsByProduct(productId){
+  const p = products.find(x => x.id===productId);
+  return p ? p.models : [];
+}
+
+function applySelection(){
+  let activeProducts = [];
+  let activeModels = [];
+  let message = '製品またはモデルを押すと、つながりが分かります。';
+
+  if(selected){
+    if(selected.kind==='product'){
+      const p = products.find(x => x.id===selected.id);
+      activeProducts = [p.id];
+      activeModels = [...p.models];
+      message = `「${p.name}」を選択中。これは「使う製品」です。箱の中にある丸いラベルが、その製品で動く代表モデルです。`;
+      if(p.id==='copilot'){
+        message = '「Microsoft Copilot」を選択中。Copilot はモデル名ではなく「製品名」です。中では GPT系 などが使われ、機能によっては Claude系 が使われる場合もあります。';
+      }
+    }
+    if(selected.kind==='model'){
+      const m = models[selected.id];
+      activeModels = [m.id];
+      activeProducts = getRelatedProductsByModel(m.id);
+      message = `「${m.name}」を選択中。このモデルが入っている製品だけが光っています。`;
+    }
+  }
+
+  document.querySelectorAll('.pick-btn').forEach(btn => {
+    const on = activeProducts.includes(btn.dataset.id);
+    btn.classList.toggle('active', on);
+    btn.classList.toggle('dim', !!selected && !on);
+  });
+
+  document.querySelectorAll('.product-card').forEach(card => {
+    const on = activeProducts.includes(card.dataset.card);
+    card.classList.toggle('active', on);
+    card.classList.toggle('dim', !!selected && !on);
+  });
+
+  document.querySelectorAll('.chip').forEach(chip => {
+    const on = activeModels.includes(chip.dataset.id);
+    chip.classList.toggle('active', on);
+  });
+
+  $('detailBox').textContent = message;
+}
+
+function clearSelection(){
+  selected = null;
+  document.querySelectorAll('.dim,.active').forEach(el => {el.classList.remove('dim','active')});
+  $('detailBox').textContent = '製品またはモデルを押すと、つながりが分かります。';
+}
+
+function setupEvents(){
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-kind]');
+    if(!btn) return;
+    const next = {kind:btn.dataset.kind, id:btn.dataset.id};
+    if(selected && selected.kind===next.kind && selected.id===next.id){
+      clearSelection();
+      return;
+    }
+    selected = next;
+    applySelection();
+  });
+  $('resetBtn').addEventListener('click', clearSelection);
+}
+
+renderProductPicker();
+renderProductGrid();
+renderCatalog();
+setupEvents();
+</script>
+</body>
+</html>
